@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: sanjorge
+      POSTGRES_USER: sanjorge
+      POSTGRES_PASSWORD: local-dev-only
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./server/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sanjorge -d sanjorge"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  server:
+    build: ./server
+    environment:
+      DATABASE_URL: postgres://sanjorge:local-dev-only@db:5432/sanjorge
+      PORT: "3001"
+      WORKBOOK_PATH: /templates/tablaMacrotunel.xlsx
+      PROPOSAL_PATH: /templates/macrotunel.docx
+    volumes:
+      - ./docs/tablaMacrotunel.xlsx:/templates/tablaMacrotunel.xlsx:ro
+      - ./docs/Macrotunel reforzado ovalado español con todo.docx:/templates/macrotunel.docx:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3001:3001"
+  web:
+    build: ./web
+    depends_on:
+      - server
+    ports:
+      - "127.0.0.1:5173:5173"
+volumes:
+  postgres_data:

@@ -1,0 +1,15 @@
+{
+  "name": "sanjorge-server",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "^0.9.12",
+    "adm-zip": "^0.6.1",
+    "express": "^5.1.0",
+    "pg": "^8.16.3"
+  }
+}
